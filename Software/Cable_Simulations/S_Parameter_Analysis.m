@@ -43,18 +43,26 @@ ylabel('Magnitude [dB]')
 legend
 
 figure(2)
-semilogx(f_wide, rad2deg(angle(S2m_wide21)))
+semilogx(f_wide, rad2deg(angle(S2m_wide21)), 'DisplayName', '2 meters')
 hold on
-semilogx(f_wide, rad2deg(angle(S4m_wide21)))
-semilogx(f_wide, rad2deg(angle(S6m_wide21)))
-semilogx(f_wide, rad2deg(angle(S8m_wide21)))
-semilogx(f_wide, rad2deg(angle(S10m_wide21)))
+semilogx(f_wide, rad2deg(angle(S4m_wide21)), 'DisplayName', '4 meters')
+semilogx(f_wide, rad2deg(angle(S6m_wide21)), 'DisplayName', '6 meters')
+semilogx(f_wide, rad2deg(angle(S8m_wide21)), 'DisplayName', '8 meters')
+semilogx(f_wide, rad2deg(angle(S10m_wide21)), 'DisplayName', '10 meters')
 hold off
 
 figure(3)
-plot(f_narrow, 20*log10(abs(S2m_narrow21)))
+plot(f_narrow/1e6, 20*log10(abs(S2m_narrow21)), 'DisplayName', '2 meters')
 hold on
-plot(f_narrow, 20*log10(abs(S4m_narrow21)))
-plot(f_narrow, 20*log10(abs(S6m_narrow21)))
-plot(f_narrow, 20*log10(abs(S8m_narrow21)))
-plot(f_narrow, 20*log10(abs(S10m_narrow21)))
+plot(f_narrow/1e6, 20*log10(abs(S4m_narrow21)), 'DisplayName', '4 meters')
+plot(f_narrow/1e6, 20*log10(abs(S6m_narrow21)), 'DisplayName', '6 meters')
+plot(f_narrow/1e6, 20*log10(abs(S8m_narrow21)), 'DisplayName', '8 meters')
+plot(f_narrow/1e6, 20*log10(abs(S10m_narrow21)), 'DisplayName', '10 meters')
+hold off
+title('Forward Transmission Coefficient')
+xlabel('Frequency [MHz]')
+ylabel('Magnitude [dB]')
+legend
+
+figure(4)
+controlchart(20*log10(abs(S2m_narrow21)))
