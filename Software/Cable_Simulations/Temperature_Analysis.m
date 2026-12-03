@@ -11,14 +11,18 @@ MiddleTime = duration(string(tempdata.MiddleTimeDelta), 'InputFormat','mm:ss.S')
 RxTemp = tempdata.RxTempCelsius;
 RxTime = duration(string(tempdata.RxTimeDelta), 'InputFormat','mm:ss.S');
 
+TxColor = '#2effee'; %Teal
+MiddleColor = '#fbb1ff'; % Pink
+RxColor = '#ffea00'; %Yella
+
 % Plot the temperatures on the same axis
-scatter(TxTime, TxTemp, 'MarkerEdgeColor', '#ac00ff', 'DisplayName', 'Tx');
+plot(TxTime, polyval(polyfit(seconds(TxTime), TxTemp, 1), seconds(TxTime)), 'Color', TxColor)
 hold on
-Midplt = scatter(MiddleTime, MiddleTemp, 'MarkerEdgeColor', '#00f907', 'DisplayName', 'Cable');
-Rxplt = scatter(RxTime, RxTemp, 'MarkerEdgeColor', '#1c2cf5', 'DisplayName', 'Rx');
-plot(TxTime, polyval(polyfit(seconds(TxTime), TxTemp, 1), seconds(TxTime)), 'Color', '#9e5ead')
-plot(MiddleTime, polyval(polyfit(seconds(MiddleTime), MiddleTemp, 1), seconds(MiddleTime)), 'Color', '#43ad5e')
-plot(RxTime, polyval(polyfit(seconds(RxTime), RxTemp, 1), seconds(RxTime)), 'Color', '#2d67ed')
+plot(MiddleTime, polyval(polyfit(seconds(MiddleTime), MiddleTemp, 1), seconds(MiddleTime)), 'Color', MiddleColor)
+plot(RxTime, polyval(polyfit(seconds(RxTime), RxTemp, 1), seconds(RxTime)), 'Color', RxColor)
+Midplt = scatter(MiddleTime, MiddleTemp, 'MarkerFaceColor', MiddleColor, 'MarkerEdgeColor', MiddleColor, 'DisplayName', 'Cable');
+scatter(TxTime, TxTemp, 'MarkerFaceColor', TxColor, 'MarkerEdgeColor', TxColor, 'DisplayName', 'Tx');
+Rxplt = scatter(RxTime, RxTemp, 'MarkerFaceColor', RxColor, 'MarkerEdgeColor', RxColor, 'DisplayName', 'Rx');
 hold off
 xtickformat('mm:ss')
 legend('Tx', 'Cable', 'Rx', 'Location','northwest');
