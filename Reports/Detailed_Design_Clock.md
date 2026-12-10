@@ -68,7 +68,7 @@ To accommodate the requirement, the signal will pass through the ADA4899-1 OpAmp
 
 4) If the oscilloscope has the histogram feature, record the standard deviation and the peak value. If the feature is not available, compute the standard deviation and the peak value from the 1000+ data sets. The peak value is the biggest difference between any two consecutive clock cycles in the data set.
 
-The Si5345B chip shall ultimately utilize programmed onboard Non-Volatile Memory (NVM) that determines functionality of the chip and controls clock generation. However, a STM32 microcontroller shall be used during development to load registers into volatile memory for this chip manually via I2C due to a constraint of the chip allowing two total alloted NVM writes by the user [5]. A reset input and two additional outputs of the Si5345B, Interrupt and LoLb, shall be included during development for monitoring purposes. Interrupt is asserted when a change in the device is detected and LOLb (Loss of Lock) is asserted when phase locking is achieved. The register configuration for the Si5345B shall be accomplished using relevant parameters in the ClockBuilderPro (CBPro) software provided by Skyworks, which provides a .h file with all configuration incorporated. This file will be loaded onto the MCU for regular transfer to the Si5345B.
+The Si5345B chip shall ultimately utilize programmed onboard Non-Volatile Memory (NVM) that determines functionality of the chip and controls clock generation. However, a STM32 microcontroller shall be used during development to load registers into volatile memory for this chip manually via I2C due to a constraint of the chip allowing two total alloted NVM writes by the user [5]. A reset input and two additional outputs of the Si5345B, Interrupt and LoLb, shall be included during development for monitoring purposes. Interrupt is asserted when a change in the device is detected and LOLb (Loss of Lock) is asserted when phase locking is achieved. The register configuration for the Si5345B shall be accomplished using relevant parameters in the ClockBuilderPro (CBPro) software provided by Skyworks, which provides a .h file with all configuration incorporated. This file will be loaded onto the MCU for regular transfer to the Si5345B via the Total Phase Aardvark I<sup>2</sup>C Host Adapter and a python script that determines successful programming.
 
 
 ## Interface with Other Subsystems
@@ -97,8 +97,6 @@ The Bias-T subsystem interfaces with the Clock Generation and Jitter Measurement
 
 ## Buildable Schematic 
 
-For the purposes of the following schematics, all power sources from the IC Power subsystem are modeled as simulated voltage sources and the input signal from the Bias-T subsystem is modeled similarly.
-
 ### Signal Conditioning Circuit
 
 The below circuit is designed to perform the signal conditioning required to introduce the reference clock signal into the Si5345B. First, the signal is biased to 2.5 V to ensure proper operation of the ADA4899-1 amplifier operating via a single 5 V source. The resistors Rf and Rg are gain control resistors and their values may change as needed during development. Once the signal has been amplified, it is introduced into the ADCMP560 comparator whose threshold is biased to the same 2.5 V. The Rh resistor above the comparator is used to control its hysteresis levels and is subject to adjustment as well. Finally, the comparator emits the LVDS formatted, differential, digital clock signal into the Si5345B input. 
@@ -107,23 +105,23 @@ The below circuit is designed to perform the signal conditioning required to int
 
 ### Si5345B Jitter Cleaner / Clock Synthesizer
 
-The Si5345B IC receives its differential input signals from the previous conditioning circuit, labeled as Ref_Clk_P/N. Y1 designates the external crystal oscillator IC required for proper operation of the Si5345B IC [5]. Three outputs for the Si5345B IC are currently planned for utilization by the MCU and subsequently routed to the STM32 IC, consisting of Interrupt, Reset, and LOL detector. Additionally, the clock signal and data pins necessary for I<sup>2</sup>C interfacing with the MCU are routed into the Si5345B IC and require the biasing seen using 4.7 kΩ resistors. All outputs are terminated as described within the Si5345B data sheet, however the placement of the 100 Ω resistors seen between the differential pairs is subject to change (i.e. being placed before capacitors). The physical connections used to connect the output signals with testing equipment are tentatively SMA connectors.  
+The Si5345B IC receives its differential input signals from the previous conditioning circuit, labeled as Ref_Clk_P/N. Y1 designates the external crystal oscillator IC required for proper operation of the Si5345B IC [5]. Three outputs for the Si5345B IC are currently planned for utilization by the MCU and subsequently routed to the STM32 IC, consisting of Interrupt, Reset, and LOL detector. Additionally, the clock signal and data pins necessary for I<sup>2</sup>C interfacing with the MCU are routed into the Si5345B IC and require the biasing seen using 4.7 kΩ resistors. All outputs are terminated as described within the Si5345B data sheet, however the placement of the 100 Ω resistors seen between the input differential pairs is subject to change (i.e. being placed before capacitors). The physical connections used to connect the output signals with testing equipment are SMA connectors.  
 
 <img width="1101" height="858" alt="Si5345B Schematic" src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/Clock_and_Jitter/Documentation/Images/Si5345B_config_12-9-26.png" />
 
 ### STM32G030 MCU
 
-The STM32G030 IC is connected to the Si5345B IC by the five signals mentioned in the above section: Interrupt, LOL Detector, Reset, Clock, and Bidirectional Data Pin. The connection for the active low reset is biases per the Si5345B data sheet [1]. P1 is a generic header that is temporarily modeling the port the team will use to interface with MCU. An appropriate cable to convert to USB will be required for this method. 
+The STM32G030 IC is connected to the Si5345B IC by the five signals mentioned in the above section: Interrupt, LOL Detector, Reset, Clock, and Bidirectional Data Pin. The connection for the active low reset is biases per the Si5345B data sheet [1]. P1 is a generic header that models the port the team will use to interface with MCU, however during assembly it was discoverd that PA11/12 are insufficient for bootloading the IC despite being usable as general I<sup>2</sup>C communication ports. Instead, the header should interface with the I<sup>2</sup>C channel between the MCU and Si5345B, taking advantage of the protocol's ability to communicate separately with multiple devices on the same data line. 
 
 <img width="1102" height="856" alt="Micro Control Unit Schematic" src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/Clock_and_Jitter/Documentation/Images/MCU(update3).png" />
 
 ## Printed Circuit Board Layout
 
-The PCB layout for this subsystem is required to be coordinated with multiple other subsystems and is still under development.
+<img width="773" height="790" alt="PCB Layout" src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/Clock_and_Jitter/Documentation/Images/PCBlayout.png" />
 
 ## Flowchart 
 
-While a flowchart for the MCU blasting register info to the Si5345B might be available upon construction of the circuit, it is too early to determine all required functionality needed to produce the flowchart.
+<img width="537" height="240" alt="Flowchart" src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/Clock_and_Jitter/Documentation/Images/Flowchart.png" />
 
 ## BOM
 
