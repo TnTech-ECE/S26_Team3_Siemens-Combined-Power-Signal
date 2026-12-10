@@ -1,12 +1,12 @@
 # Detailed Design
 
-This is a rough draft of the detailed design, the final schematic and BOM using commonly used parts still needs to be determined. Also, calculations for part values need to be added.
+This is the detailed design for the Bias Tee subsystem.
 
 ## Function of the Subsystem
 
 The Bias Tee is the center and primary focus of the overall design. The Bias Tee is a combined approach to delivering the power, clock, and back channel communications. The Bias Tee subsystem is split into two sides, both being separate bias tees. One side couples the RF signals of the clock and communications with the DC signal of the power onto one cable to then be decoupled cleanly back into the three original signals by the other bias tee, and they are both capable of performing this coupling or decoupling allowing for two way usage of the communications.
 
-As a result of the Bias Tee combining the power, clock, and communications onto the cable then delivering them, this subsystem directly interacts with and relies on the all four other subsystems of the same names. The signals delivered from the Bias Tee must be usable by each subsystem to for each one to succeed.
+As a result of the Bias Tee combining the power, clock, and communications onto the cable then delivering them, this subsystem directly interacts with and relies on the four other subsystems of the same names. The signals delivered from the Bias Tee must be usable by each subsystem to for each one to succeed.
 
 ## Specifications and Constraints
 
@@ -34,12 +34,51 @@ Shall work to abide by the IEC 60601 standards since the outputs of this system 
 
 ## Overview of Proposed Solution
 
-The Bias Tee subsystem will use a combination of low-pass and high-pass filters to couple and decouple the three provided signals. The main requirement of this subsystem is to successfully combine and separate the power, clock, and back channel communications outputting each signal within the given specifications. For the power signal, the components used will need to be able to handle the 48V DC therefore capacitors, inductors, and resistors with voltage ratings of 100V should be used to safely cover the range. To pass this DC signal, a strict low-pass filter with a higher value inductor will be used to prevent any high frequency RF signals from leaking through. The power signal also has the requirement of having less than 30V of ripple voltage. Along with the low-pass filter, a capacitor will be used connected between the output power and ground to reduce the ripple below the 30 mV cutoff.[3]
+### Description
 
-To combine to the DC power signal, a capacitor will be used to high-pass filter the two RF signals, preventing the DC signal from influencing them. However, before combining with the DC signal, the clock and communications signals must first be combined through their own low-pass and high-pass filters. A 3rd order Butterworth filter will be used which involves two capacitors in series and a shunt inductor for high-pass and two inductors in series with a shunt capacitor for low-pass.[4] The low-pass filter will pass the lower frequency 5V 200kHz communications signal, and the high-pass filter will pass the higher frequency 100mV 2.5MHz clock signal. Due to the large difference in amplitude, s band-stop filter, inductor and capacitor in series, will be connected between the clock signal and ground external from the other filters to completely block the communications signal from leaking into the clock as shown earlier.[5]
+The Bias Tee subsystem will use a combination of low-pass and high-pass filters to couple and decouple the three provided signals. The main requirement of this subsystem is to successfully combine and separate the power, clock, and back channel communications outputting each signal within the given specifications. For the power signal, the components used will need to be able to handle the 48V DC therefore capacitors, inductors, and resistors with voltage ratings of 100V should be used to safely cover the range. To pass this DC signal, a strict low-pass filter with a higher value inductor will be used to prevent any high frequency RF signals from leaking through. The power signal also has the requirement of having less than 30mV of ripple voltage. Along with the low-pass filter, a decoupling capacitors will be used connected between the output power and ground to reduce the ripple below the 30 mV cutoff.[3]
+
+To combine to the DC power signal, a capacitor will be used to high-pass filter the two RF signals, preventing the DC signal from influencing them. However, before combining with the DC signal, the clock and communications signals must first be combined through their own low-pass and high-pass filters. A 3rd order Butterworth filter will be used which involves two capacitors in series and a shunt inductor for high-pass and two inductors in series with a shunt capacitor for low-pass.[4] The low-pass filter will pass the lower frequency 5V 200kHz communications signal, and the high-pass filter will pass the higher frequency 100mV 2.5MHz clock signal. Due to the large difference in amplitude, a band-stop filter, inductor and capacitor in series, will be connected between the clock signal and ground external from the other filters to completely block the communications signal from leaking into the clock as shown earlier.[5]
 
 The entirety of the filtering will be mirrored from one bias tee to the other allowing for clean two way travel of communication signals. Also, all inductors and capacitors will have their parasitic elements incorporated in any simulations. The use of precise filtering will also help limit EMI.
 
+### Filter & Bias Tee Calculations
+
+**Characteristic Impedance ($Z_0$):** $120\,\Omega$  
+**Comms Frequency ($f$):** $200\text{ kHz}$  
+**Cutoff Frequency ($f_c$):** $500\text{ kHz}$
+
+---
+
+#### 1. Third Order Butterworth Filter Formulas ($Z_0 = 120\,\Omega$, $f_c = 500\text{ kHz}$)
+
+| Filter Type | Inductance ($L$) Formula & Value | Capacitance ($C$) Formula & Value |
+| :--- | :--- | :--- |
+| **Low-Pass** | $L = \dfrac{Z_0}{2\pi f_c} = \dfrac{120}{2\pi(500\text{ kHz})} \approx \mathbf{38\,\mu\text{H}}$ ($38.20\,\mu\text{H}$) | $C = \dfrac{2}{2\pi f_c Z_0} = \dfrac{2}{2\pi(500\text{ kHz})(120)} \approx \mathbf{5.31\text{ nF}}$ ($5.305\text{ nF}$) |
+| **High-Pass** | $L = \dfrac{Z_0}{2 \cdot 2\pi f_c} = \dfrac{120}{4\pi(500\text{ kHz})} \approx \mathbf{19\,\mu\text{H}}$ ($19.10\,\mu\text{H}$) | $C = \dfrac{1}{2\pi f_c Z_0} = \dfrac{1}{2\pi(500\text{ kHz})(120)} \approx \mathbf{2.65\text{ nF}}$ ($2.653\text{ nF}$) |
+
+---
+
+#### 2. Bias Tee Sizing
+
+**Minimum Frequency ($f_{\min}$):** $200\text{ kHz}$ ($Z_0 = 120\,\Omega$)
+
+* **DC-blocking capacitor ($C$):**
+  $$C > \frac{1}{2\pi f_{\min} Z_0 \times 0.01} = \frac{1}{2\pi(200\text{ kHz})(120)(0.01)} \approx 663\text{ nF} \quad (\text{selected: } \mathbf{680\text{ nF}})$$
+* **RF-choke inductor ($L$):**
+  $$L > \frac{10 Z_0}{2\pi f_{\min}} = \frac{10(120)}{2\pi(200\text{ kHz})} \approx 955\,\mu\text{H} \quad (\text{selected: } \mathbf{1\text{ mH}})$$
+
+---
+
+#### 3. Band-Stop Filter (LC Resonance Form)
+
+$$f_0 = \frac{1}{2\pi\sqrt{LC}}$$
+
+* **Example with $f_0 = 200\text{ kHz}$ and $L = 100\mu\text{H}$:**
+  $$\sqrt{LC} = \frac{1}{2\pi f_0} = \frac{1}{2\pi(200 \times 10^3)} = \frac{1}{4 \times 10^5 \pi}$$
+  $$L = \frac{1}{(2\pi f_0)^2 C} = \frac{1}{(4 \times 10^5 \pi)^2 \cdot 100\text{ nF}} \approx 6.33\,\text{ nF}$$
+* **General solving relations:**
+  $$L = \frac{1}{(2\pi f_0)^2 C}, \qquad C = \frac{1}{(2\pi f_0)^2 L}$$
 ## Interface with Other Subsystems 
 
 The Bias Tee subsystem directly interfaces with the Clock Generation & Jitter Measurement subsystem, the Cable subsystem, and the Communications subsystem and indirectly interfaces with the IC Power subsystem.
@@ -62,9 +101,9 @@ The Bias Tee will output the DC power which will go directly to the output of th
 
 ## Buildable Schematic 
 
-Below is the schematic for the Bias Tee subsystem made of the two bias tees connected by a wire for testing purposes. The schematic has a DC voltage source for power, and two AC sine wave sources for the clock and power, all three for testing purposes. All components are capacitors, inductors, or resistors.
+Below is the schematic for the Bias Tee subsystem made of the two bias tees connected by a wire for testing purposes. The schematic has a DC voltage source for power, and two AC sine wave sources for the clock and power, all three for testing purposes. All components are capacitors, inductors, or resistors that have been rated to handle twice the voltages and current according to the testing.
 
-<img width="825" height="383" alt="image" src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/Bias_Tee/Documentation/Bias_Tee_Images/Bias%20Tee%20First%20Version.png"/>
+<img width="770" height="478" alt="image" src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/Bias_Tee/Documentation/Bias_Tee_Images/Bias%20Tee%20Final%20Design.png"/>
 
 ## 3-D Model
 
@@ -72,7 +111,7 @@ Does not apply
 
 ## Printed Circuit Board Layout
 
-Individual PCBs for each subsystem cannot be created for this design because the board used will include every subsystem which will require the team to bring the completed design of every subsystem together. Therefore, the PCB will not be completed until after capstone 1.
+Individual PCBs for each subsystem cannot be created for this design because the board used will include every subsystem which will require the team to bring the completed design of every subsystem together. Therefore, the PCBs will be shown in a different section of the detailed design.
 
 ## Flow Chart
 
@@ -80,21 +119,22 @@ Does not apply
 
 ## BOM
 
-Once the system design is finished and brought together the parts will be sourced, so the cost of the bill of materials cannot be defined at the moment.
-
-| Type | Designator | Value | 
-|----|----|----|
-| Capacitor | C1, C2, C3, C4 | 2.65nF |
-| Capacitor | C5, C6 | 5.31nF |
-| Capacitor | C7, C8 | 6.33nF |
-| Capacitor | C9, C10 | 1uF |
-| Capacitor | C11, C12 | 700 nF |
-| Inductor | L1, L4, L5, L6 | 38uH |
-| Inductor | L2, L3 | 19uH |
-| Inductor | L7, L8 | 100uH |
-| Inductor | L9, L10 | 1mH |
-| Resistor | R1, R2 | 120ohm |
-| Resistor | R3 | 10ohm |
+This is the Bias Tee section of the BOM with designators from the PCBs.
+| Designator 1 | Designator 2 | Qty | Manufacturer | MPN | Supplier | Supplier PN | Description | Rating | Unit Price | Ext. Price | Link |
+| :--- | :--- | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
+| C23 | C16 | 10 | KEMET | C1206C684K1RACTU | Digikey | 399-15137-1-ND | 0.68 µF Capacitor | 100 V rated | $0.31 | $3.10 | https://www.digikey.com/e Link |
+| C19 | C20 | 10 | KYOCERA AVX | 06035A300JAT2A | DigiKey | 478-7917-1-ND | 30 pF Capacitor | 50 V rated | $0.05 | $0.51 | https://www.digikey.com/e Link |
+| C20, C22 | C14, C15 | 10 | PANASONIC | CC0402KRX7R9BB272 | Digikey | 311-1033-1-ND | 2700 pF Capacitor | 50 V rated | $0.04 | $0.36 | https://www.digikey.com/e Link |
+| C17 | C18 | 10 | Murata Electronics | GRM1885C1H302JA01D | Digikey | 490-6384-1-ND | 3000 pF Capacitor | 50 V rated | $0.06 | $0.58 | https://www.digikey.com/e Link |
+| C18 | C19 | 10 | Murata Electronics | GRM155R71H332KA01D | Digikey | 490-3248-1-ND | 3300 pF Capacitor | 50 V rated | $0.02 | $0.20 | https://www.digikey.com/e Link |
+| C21 | C17 | 10 | Murata Electronics | GRM1885C1H512JA01D | Digikey | 490-GRM1885C1H512JA01DCT-ND | 5100 pF Capacitor | 50 V rated | $0.07 | $0.71 | https://www.digikey.com/e Link |
+| C16, C46, C47, C48, C50, C51 | C12, C13, C21, C22, C24, C25 | 15 | TDK | C2012X7S2A105K125AB | Digikey | 445-5205-1-ND | 1 uF Capacitor | 100 V rated | $0.27 | $4.04 | https://www.digikey.com/e Link |
+| L6 | L6 | 10 | Bourns Inc. | 2300LL-102-H-RC | Digikey | 2300LL-102-H-RC-ND | 1 mH Inductor | 3.5 A | $3.88 | $38.84 | https://www.digikey.com/e Link |
+| L5 | L5 | 10 | TDK | NLV32T-180J-EF | Digikey | 445-16560-1-ND | 18 uH Inductor | 120 mA rated | $0.16 | $1.58 | https://www.digikey.com/e Link |
+| L2, L4 | L2, L3 | 10 | TDK | NLV25T-390J-EF | Digikey | 445-16478-1-ND | 39 uH Inductor | 90 mA rated | $0.15 | $1.49 | https://www.digikey.com/e Link |
+| L3 | L4 | 10 | Bourns Inc. | SRR7045-101M | Digikey | 118-SRR7045-101MCT-ND | 0.1 mH Inductor | 1 A rated | $0.56 | $5.57 | https://www.digikey.com/e Link |
+| R17, R18 | R12, R13 | 10 | Yageo Group | RC0402JR-0750RL | Digikey | 13-RC0402JR-0750RLCT-ND | 50 Ohm Resistor | | $0.02 | $0.20 | https://www.digikey.com/e Link |
+| **Total** | | **125** | | | | | | | | **$57.18** | |
 
 ## Analysis
 
