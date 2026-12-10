@@ -40,7 +40,7 @@ The team should set specifications for each subsystem. These specifications may 
 Every subsystem must incorporate at least one constraint stemming from standards, ethics, or socio-economic factors. -->
 ### Provided Adjustable Voltage to System and Component Constraints
 
-The IC Power subsystem shall provide 11 V, 5 V, 3.3 V, and 1.8 V. The outputs provided from the MAX6793 and MAX6795 can be configured outside of the preset ranges [1]. The preset values for provided by the chips are 5 V and 3.3 V. The 11 V and 1.8 V outputs must be configured using an external resistor divider network selected by the designer to provide the desired voltage. The calculations and resistor value selection are further detailed in the Overview of Proposed Solution section. As for the constraints, the outputs for the 11 V and 1.8 V are not able to be perfectly generated since the exact resistor value to create this would increase the hardware requirement and cost of the overall system. In the interest of maintaining simpler hardware implementation and reduction of many resistor values to attain a very specific value, an approximation was reached so that the deviation from the expected voltage output should be within 10 mV of the desired output. Calculations resulted in the 11 V output set at 10.9932 V and the 1.8 V output set at 1.79799, which falls within the range of a 10 mV difference. The output of the 11 V rail is not as important to be precise because it is powering the ST7580, which can take an input from 8 V to 18 V [2]. 10.9932 V satisfies this requirement and falls within the functioning range of the supply. For the Si5345, the required voltage of 1.8 V is allowed to have a tolerance of ±5 % which calculates to a range between 1.71 V and 1.899 V [3]. The voltage supplied at 1.79799 falls well within this range and therefore satisfies the requirements.
+The IC Power subsystem shall provide 12 V, 5 V, 3.3 V, and 1.8 V. The outputs provided from theLT80602, MAX6793, and MAX6795 can be configured outside of the preset ranges [1]. The preset values for provided by the chips are 5 V and 3.3 V. The 21 V and 1.8 V outputs must be configured using an external resistor divider network selected by the designer to provide the desired voltage. The calculations and resistor value selection are further detailed in the Overview of Proposed Solution section. As for the constraints, the outputs for the 11 V and 1.8 V are not able to be perfectly generated since the exact resistor value to create this would increase the hardware requirement and cost of the overall system. In the interest of maintaining simpler hardware implementation and reduction of many resistor values to attain a very specific value, an approximation was reached so that the deviation from the expected voltage output should be within 10 mV of the desired output. Calculations resulted in the 12 V output set at 10.9932 V and the 1.8 V output set at 1.79799, which falls within the range of a 10 mV difference. The output of the 11 V rail is not as important to be precise because it is powering the ST7580, which can take an input from 8 V to 18 V [2]. 11.9932 V satisfies this requirement and falls within the functioning range of the supply. For the Si5345, the required voltage of 1.8 V is allowed to have a tolerance of ±5 % which calculates to a range between 1.71 V and 1.899 V [3]. The voltage supplied at 1.79799 falls well within this range and therefore satisfies the requirements.
 
 There are not very many versions of this chip in production, so the component that was selected is in a QFN package and will be laid out in a way that shall reduce the size of the hardware implementation and will optimize a clean power output.
 
@@ -54,7 +54,7 @@ IEC 60601 [4]: The considerations for this subsystem relating to medical equipme
 
 ### Resistor selection for Adjusted Voltage Outputs
 
-The IC Power subsystem shall provide 11 V, 5 V, 3.3 V, and 1.8 V. The MAX6793TPSD+ features two outputs, one of which is configurable at 11 V. This is set using two resistors and is calculated as 
+The IC Power subsystem shall provide 11 V, 5 V, 3.3 V, and 1.8 V. The MAX6793TPSD+ features two outputs, one of which is configurable at 12 V. This is set using two resistors and is calculated as 
 
 $$V_{OUT} = V_{SET}(1+\frac{R1}{R2})$$
 
@@ -62,7 +62,7 @@ With this configuration:
 
 <img src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/IC_Power/Reports/Images/V_OUT_1_SET.png" width="261" height="291" alt="Select V_OUT_1 Voltage">
 
-The value of V_SET is 1.2315 V as obtained from the datasheet [1]. Using the equation and example diagram listed above, the calculated ratio of R1 to R2 for an adjusted output of 11 V is 19537 : 2463. Additionally, the values of R1 and R2 selected must be less than 200 kΩ. This exact ratio would be difficult to obtain using commonly found resistor values, so a balance was decided on where the value of R1 would be 118.9 kΩ and the value of R2 would be 15 kΩ. This would provide a ratio that falls within a percent difference of 0.0697 % and would set the output voltage at 10.9932 as stated in the constraints section. The 15 kΩ resistor is easy to find as it is a commonly used value, but a resistance of 118.9 kΩ is fairly difficult to find, so it was split up into three separate resistors connected in series to produce this same resistance. The values are 100, 12, and 6.9 kΩ. Additionally, the tolerance of the 100 and 12 kΩ resistors is 1 %, and the tolerance of the 6.9 kΩ resistor is 0.1 %. This ensures that the total resistance would fall between the ranges of 117.7731 and 120.0269 kΩ, ensuring a further percent variation of only 0.9478 % within the expected range.
+The value of V_SET is 1.2315 V as obtained from the datasheet [1]. Using the equation and example diagram listed above, the calculated ratio of R1 to R2 for an adjusted output of 12 V is 19537 : 2463. Additionally, the values of R1 and R2 selected must be less than 200 kΩ. This exact ratio would be difficult to obtain using commonly found resistor values, so a balance was decided on where the value of R1 would be 118.9 kΩ and the value of R2 would be 15 kΩ. This would provide a ratio that falls within a percent difference of 0.0697 % and would set the output voltage at 10.9932 as stated in the constraints section. The 15 kΩ resistor is easy to find as it is a commonly used value, but a resistance of 118.9 kΩ is fairly difficult to find, so it was split up into three separate resistors connected in series to produce this same resistance. The values are 100, 12, and 6.9 kΩ. Additionally, the tolerance of the 100 and 12 kΩ resistors is 1 %, and the tolerance of the 6.9 kΩ resistor is 0.1 %. This ensures that the total resistance would fall between the ranges of 117.7731 and 120.0269 kΩ, ensuring a further percent variation of only 0.9478 % within the expected range.
 
 The same process was followed for selecting an output of 1.8 V. The ratio of R1 to R2 for this voltage divider was 379 : 821. An approximation was determined where the value of R1 would be 9.2 kΩ and R2 would be 20 kΩ. This produces a deviation of 0.354 % from the desired ratio, which still produces an expected output of 1.79799 V, which only deviates from the expected voltage by 0.112 %. This is within the tolerance range of the required supply inputs of the ICs that it shall be powering, as detailed in the constraints section. The values of the resistors selected to create a series resistance of 9.2 kΩ is 1 kΩ and 8.2 kΩ. Both of the resistors have a tolerance of 1 %, meaning that the maximum deviation from the expected resistor value is 1 %.
 
@@ -127,12 +127,12 @@ The Bias-T subsystem interfaces with the IC Power Distribution in that on the re
 
 ### Communications Interfacing
 
-The IC Power Distribution subsystem interfaces with the Communications subsystem via multiple power signals at 5 V, and 11 V levels.
+The IC Power Distribution subsystem interfaces with the Communications subsystem via multiple power signals at 5 V, and 12 V levels.
 
 #### 5 V:
 - VDDIO
 
-#### 11 V:
+#### 12 V:
 - VCC
 
 ## 3D Model of Custom Mechanical Components
@@ -149,23 +149,23 @@ There are no custom mechanical components. All components are COTS; the customer
 
 The schematic should be relevant to the design and provide ample details necessary for constructing the model. It must be comprehensive so that someone, with no prior knowledge of the design, can easily understand it. Each related component's value and measurement should be clearly mentioned. -->
 
-### LDO: +11 V, +5 V (MAX6793TPSD2+T)
+### Bcuk Converter +12 V (LT80602)
 
-The below circuit is designed to lower the voltage from the 48 V input and step it down to 11 V and 5 V. The values selected were explained in the Overview of the Proposed Solution.
+The below circuit is designed to lower the voltage from the 48 V input and step it down to 12 V.
 
-<img src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/IC_Power/Reports/Images/LDO_Schematic-1.png" width="825" height="638" alt="11 V and 5 V LDO Schematic">
+<img src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/IC_Power/Reports/Images/buck_schematic.png" width="825" height="638" alt="12 V buck">
+
+### LDO: +1.8 V, +5 V (MAX6793TPSD2+T)
+
+The below circuit is designed to lower the voltage from the 12 V input from the buck converter and step it down to +5 V and +1.8 V.
+
+<img src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/IC_Power/Reports/Images/LDO_schematic_1.png" width="825" height="638" alt="1.8 V, 5 LDO Schematic">
 
 ### LDO: +3.3 V (MAX6795TPSD2+T)
 
-The below circuit is designed to lower the voltage from the 48 V input and step it down to 3.3 V. The values selected were explained in the Overview of the Proposed Solution.
+The below circuit is designed to lower the voltage from the 12 V input from the buck converter and step it down to +3.3 V.
 
-<img src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/IC_Power/Reports/Images/LDO_Schematic-3.png" width="825" height="638" alt="3.3 V LDO Schematic">
-
-### LDO: +1.8 V (MAX6795TPSD2+T)
-
-The below circuit is designed to lower the voltage from the 48 V input and step it down to 1.8 V. The values selected were explained in the Overview of the Proposed Solution.
-
-<img src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/IC_Power/Reports/Images/LDO_Schematic-2.png" width="825" height="638" alt="1.8 V LDO Schematic">
+<img src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/IC_Power/Reports/Images/LDO_schematic_2.png" width="825" height="638" alt="1.8 V LDO Schematic">
 
 
 ## Printed Circuit Board Layout
