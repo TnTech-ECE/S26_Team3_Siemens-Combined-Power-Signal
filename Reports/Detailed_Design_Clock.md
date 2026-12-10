@@ -103,19 +103,19 @@ For the purposes of the following schematics, all power sources from the IC Powe
 
 The below circuit is designed to perform the signal conditioning required to introduce the reference clock signal into the Si5345B. First, the signal is biased to 2.5 V to ensure proper operation of the ADA4899-1 amplifier operating via a single 5 V source. The resistors Rf and Rg are gain control resistors and their values may change as needed during development. Once the signal has been amplified, it is introduced into the ADCMP560 comparator whose threshold is biased to the same 2.5 V. The Rh resistor above the comparator is used to control its hysteresis levels and is subject to adjustment as well. Finally, the comparator emits the LVDS formatted, differential, digital clock signal into the Si5345B input. 
 
-<img width="1045" height="820" alt="Signal Conditioning Circuit Schematic" src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/Clock_and_Jitter/Documentation/Images/SigCon(update3).png" />
+<img width="1101" height="858" alt="Signal Conditioning Circuit Schematic" src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/Clock_and_Jitter/Documentation/Images/SigCon(update4).png" />
 
 ### Si5345B Jitter Cleaner / Clock Synthesizer
 
 The Si5345B IC receives its differential input signals from the previous conditioning circuit, labeled as Ref_Clk_P/N. Y1 designates the external crystal oscillator IC required for proper operation of the Si5345B IC [5]. Three outputs for the Si5345B IC are currently planned for utilization by the MCU and subsequently routed to the STM32 IC, consisting of Interrupt, Reset, and LOL detector. Additionally, the clock signal and data pins necessary for I<sup>2</sup>C interfacing with the MCU are routed into the Si5345B IC and require the biasing seen using 4.7 kΩ resistors. All outputs are terminated as described within the Si5345B data sheet, however the placement of the 100 Ω resistors seen between the differential pairs is subject to change (i.e. being placed before capacitors). The physical connections used to connect the output signals with testing equipment are tentatively SMA connectors.  
 
-<img width="1045" height="820" alt="Si5345B Schematic" src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/Clock_and_Jitter/Documentation/Images/Si5345B_config_2_4-23-26.png" />
+<img width="1101" height="858" alt="Si5345B Schematic" src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/Clock_and_Jitter/Documentation/Images/Si5345B_config_12-9-26.png" />
 
 ### STM32G030 MCU
 
 The STM32G030 IC is connected to the Si5345B IC by the five signals mentioned in the above section: Interrupt, LOL Detector, Reset, Clock, and Bidirectional Data Pin. The connection for the active low reset is biases per the Si5345B data sheet [1]. P1 is a generic header that is temporarily modeling the port the team will use to interface with MCU. An appropriate cable to convert to USB will be required for this method. 
 
-<img width="1045" height="820" alt="Micro Control Unit Schematic" src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/Clock_and_Jitter/Documentation/Images/MCU(update2).png" />
+<img width="1102" height="856" alt="Micro Control Unit Schematic" src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/Clock_and_Jitter/Documentation/Images/MCU(update3).png" />
 
 ## Printed Circuit Board Layout
 
@@ -154,15 +154,15 @@ The graphs below demonstrates the signal conditioning path to the Si5345B IC. Th
 
 The below graph depicts the input waveform (bottom, green) compared to the biased and amplified waveform output of the ADA4899-1 IC (top, blue). The amplification accomplishes a slew rate in the 10 V/µs range corresponding to the 15x gain. While this is not meeting the 300 V/µs requirement, it does aid in eliminating noise for the comparator circuit to complete the conditioning.
 
-<img width="1900" height="880" alt="Simulation of signal conditioning from start to amplification" src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/Clock_and_Jitter/Documentation/Images/SigConSim(50mV).png" />
+<img width="1909" height="887" alt="Simulation of signal conditioning from start to amplification" src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/Clock_and_Jitter/Documentation/Images/SigConSim(50mV).png" />
 
 The below graph depicts the amplifier output (top, blue) compared to the comparator output (bottom, green), which resembles a fairly clean digital signal. It is worth noting that the simulation utilized the ADCMP580 apposed to the ADCMP605, which does not have a simulation model. The ADCMP580 model comparator achieves lower additive jitter and boasts a much lower propagation delay. While actual results from the ADCMP605 model may vary, the relatively low frequency of the reference clock aids in creating a similar performance. The slew rate for the comparator's output waveform averages in the 500 V/µs range, which is well above the requirement for the Si5345B to reduce jitter.
 
-<img width="1900" height="880" alt="Simulation of signal conditioning from amplification to comparator" src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/Clock_and_Jitter/Documentation/Images/SigConSim(amptocomp50mV).png" />
+<img width="1906" height="884" alt="Simulation of signal conditioning from amplification to comparator" src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/Clock_and_Jitter/Documentation/Images/SigConSim(amptocomp50mV).png" />
 
 The below graph depicts the input waveform (blue) compared to the final output waveform (red), highlighting the significant amplitude gain and corresponding slew rate hike.
 
-<img width="1900" height="880" alt="Simulation of signal conditioning from start to finish" src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/Clock_and_Jitter/Documentation/Images/SigConSim(intoout50mV).png" />
+<img width="1914" height="883" alt="Simulation of signal conditioning from start to finish" src="https://raw.githubusercontent.com/TnTech-ECE/S26_Team3_Siemens-Combined-Power-Signal/refs/heads/Clock_and_Jitter/Documentation/Images/SigConSim(intoout50mV).png" />
 
 
 ## References
