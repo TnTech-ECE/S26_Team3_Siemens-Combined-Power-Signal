@@ -1,0 +1,57 @@
+# Lessons Learned and Future Work
+
+This document outlines the lessons learned over the course of the project and the future work that will be the result of this work for each of the subsystems:
+
+- Cable
+- IC Power
+- Clock Generation and Jitter Measurement
+- Bias Tee
+- Communications
+
+## Lessons Learned
+
+This section consists of the lessons learned by each of the subsystems over teh course of the project.
+
+### Cable
+
+Throughout the Capstone project, the major thing that stood out was that it can be easy to overengineer aspects of a project. While the cable did have a measurable impact, and it did need to be designed and considered, it was often overthought in the conversation and that resulted in some decision paralysis while parts were being selected. In future projects, it would be better to find a "good enough" solution and keep rolling rather than delve through all of the options available to find the best one. Also, another lesson is the importance of communication. There were many times that an issue regarding the cable would take up a whole week, just to be resolved within 10 minutes of the weekly meeting.
+
+### Clock and Jitter Measurement
+
+The IC's that were selected for the signal conditioning path were not easily hand soldered, and should have been preassembled with a proper amount of time to troubleshoot.
+
+### IC Power
+
+[FILL INFO HERE]
+
+### Bias Tee
+
+[FILL INFO HERE]
+
+### Communications
+
+[FILL INFO HERE]
+
+## Future Work
+
+This section details the future work that is to be done on this project if it is to be continued. The project served as a proof of concept that did not fully operate as intended and had several issues that would need to be resolved if it were to be developed further. The specifications of this work are detailed below.
+
+### Cable
+
+In the future, there is not much else to add regarding the cable itself. The only things that could have been changed is to test all more lengths of cable so that the transmission is predictable to all parts of the PET scanner. Another thing that might be looked into is the possibility of using a cheaper, thinner cable. The cable performed exceptionally, but there was almost no adverse thermal effects and it could have possibly been made cheaper.
+
+### Clock and Jitter Measurement
+
+The STM32 utilized in the project requires a specific set of pins to be used for configuration, where the Si5345b register files can be loaded onto it. This made the currently implemented pin header for programming not usable as designed, but moving the header's connections to the I2C channel connecting the MCU to the Si5345b bypasses this issue, as the I2C protocol already checks for slave device ID's when programming.
+
+### IC Power
+
+[FILL INFO HERE]
+
+### Bias Tee
+
+[FILL INFO HERE]
+
+### Communications
+
+[FILL INFO HERE]
