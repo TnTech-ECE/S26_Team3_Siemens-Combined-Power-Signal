@@ -26,7 +26,7 @@ The IC's that were selected for the signal conditioning path were not easily han
 
 ### Bias Tee
 
-[FILL INFO HERE]
+The simple function of the physical Bias Tee system worked however the power output did not fit within the ripple voltage specification due to a low frequency signal of unknown origin. Having the bias tee network only integrated in the PCBs made it difficult to determine where that signal was coming from since it was connected to all of the other chips on the board that have connections to the power. It would have been useful to have a separated build specifically for the bias tee to test its isolated performance.
 
 ### Communications
 
@@ -50,7 +50,7 @@ The STM32 utilized in the project requires a specific set of pins to be used for
 
 ### Bias Tee
 
-[FILL INFO HERE]
+ We found voltage spikes on the communications I/Os when turning the system on and that we believe was due to the bias tee inductors. A way to dissipate that voltage, such as fly back diodes across the inductors, could help prevent this. Also with more time, more efficient inductors and capacitors could be sourced. The parts chosen were rated for at least double what was required which lead to more loss than what was necessary, and parts that were inconveniently sized. 
 
 ### Communications
 
