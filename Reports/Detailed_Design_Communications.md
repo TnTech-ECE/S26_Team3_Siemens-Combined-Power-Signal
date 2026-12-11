@@ -33,41 +33,35 @@ The modulated packet signal will be sent over the bias tee and cable, which are 
 
 The server part sends data to the client part or vice versa. The external hosts are the only systems that transfers data with this subsystem. In transmit mode, the external host interfaces with a part of the subsystem through UART protocol. 
 
-
-## Buildable Schematic 
-
-![Communications Schematic](Images/Comms_Schematic.png)
-
-This schematic demonstrates that this subsystem mainly relies on a single IC, the ST7580. To run this IC, several power sources are required, which are managed by the IC power subsystem. 
-
-D-GND, A-GND, and P-GND are Digital Ground, Analog Ground, and Power Ground respectively. These must be set to their own grounds since they are different systems of the IC.
-
-The XIN and XOUT pins are connected to an 8MHz clock, which is the external clock source for the IC. 
-
-RB0 and RB1 set the baud rate for the IC. Since we aim for the maximum baud rate, these pins are connected to VDD through pull-up resistors. Both RB0 and RB1 being HIGH sets the baud rate at 57600. A higher baud rate will allow for a more reliable modulation scheme. 
-
-ZC_IN (Zero Crossing Input) is set to analog ground in order to disable zero crossing, since the DC component of line voltage prevents the signal from crossing zero.
-
-
-
-## Printed Circuit Board Layout
-
-Could not complete within the timeframe
-
-
 ## BOM
 
-| Component Label | Manufacturer              | Part Number              | Distributor | Distributor Part Number | Quantity | Unit Price | Total Price | Purchasing Site URL                                                                       |
-|-----------------|---------------------------|--------------------------|-------------|-------------------------|----------|-----------:|------------:|-------------------------------------------------------------------------------------------|
-| U1              | STMicroelectronics        | ST7580                   | Digikey     | 497-14758-ND            | 2        |      12.19 |       24.48 | https://www.digikey.com/en/products/detail/stmicroelectronics/ST7580/3087737              |
-| Y1              | Abracon                   | ABLS-8.000MHZ-16-A-4-H-T | Digikey     | 535-14942-2-ND          | 2        |       0.25 |        0.50 | https://www.digikey.com/en/products/detail/abracon-llc/ABLS-8-000MHZ-16-A-4-H-T/9997850   |
-| R0, R1          | Samsung Electro-Mechanics | RC1005F103CS             | Digikey     | 1276-3431-2-ND          | 4        |       0.10 |        0.40 | https://www.digikey.com/en/products/detail/samsung-electro-mechanics/RC1005F103CS/3903439 |
+| Manufacturer       | Part Number      | Distributor | Distributor Part Number | Quantity | Unit Price | Total Price | Purchasing Site URL                                                                                                                |
+| ------------------ | ---------------- | ----------- | ----------------------- | -------- | ---------: | ----------: | ---------------------------------------------------------------------------------------------------------------------------------- |
+| STMicroelectronics | X-NUCLEO-PLM01A1 | Digikey     | 497-17616-ND            | 2        |     $16.20 |      $32.40 | https://www.digikey.com/en/products/detail/stmicroelectronics/X-NUCLEO-PLM01A1/7644219?s=N4IgTCBcDaIB4FoB2BXAxgGwKYHsEAcMBbEAXQF8g |
+| STMicroelectronics | NUCLEO-F401RE    | Digikey     | 497-14360-ND            | 2        |     $19.07 |      $38.14 | https://www.digikey.com/en/products/detail/stmicroelectronics/nucleo-f401re/4695525                                                |
+
 
 ## Analysis
 
 This solution provides the most effective solution for sending debugging packet data across the transmission line. Firstly, this subsystem as designed is capable of receiving any data, packaging that data into packets, modulating that data, transmitting it, and completing the reverse steps. Both identical systems in tandem would be capable of completing all requirements set by Siemens. [1]
 
-This subsystem design is also compliant with FCC Part 15 Section 113. The transmitted frequency of the Power Line Communication modem is within the required range of 9kHz-490kHz. In addition to this, the frequency that will be configured on the IC will be 200kHz, which is not cause intereference on any amateur radio band. [2]
+The packets are of the following structure:
+
+
+| Field        | Byte Length | Value      | Description                                                                                                                                                                           |
+| ------------ | ----------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| STX          | 1           | 02h or 03h | Start of text delimiter                                                                                                                                                               |
+| Length       | 1           | 0 ... 255  | Byte length of data field                                                                                                                                                             |
+| Command Code | 1           | 0 ... FFh  | Command Code                                                                                                                                                                          |
+| Data         | 0 ... 255   |            | Data Field (255 Byte max.)                                                                                                                                                            |
+| Checksum     | 2           |            | The checksum of the local frame is the result of the addition of the elements of the frame, from length up to the last data byte, or up to the command byte if there is no data byte. |
+Of these fields, STX denotes the start of the frame, length defines how large the payload is, the Command Code will determine what type of response the packet is, and the checksum is basic error detection. [3]
+
+In order to test this, several packets (say, a sample size of 1000), would need to be sent across the transmission line to determine if the line has any effect on the packet loss rate. 
+
+In addition to this, the modulation scheme should be determined by experimental analysis, testing each modulation scheme on the boards to find which schemes have the most effective properties. 
+
+This subsystem design is also compliant with FCC Part 15 Section 113. The transmitted frequency of the Power Line Communication modem is within the required range of 9kHz-490kHz. In addition to this, the frequency that will be configured on the IC will be 200kHz, which is not cause interference on any amateur radio band. [2]
 
 The simplicity of this IC's "embedded turnkey firmware" [1] was part of the decision in moving forward with it. Configuration through the Managment Information Base (MIB) is the only so-called programming involved in setting this IC up. Once configured, this IC is plug-and-play, which helps manage the scale of this subsystem.
 
@@ -80,3 +74,5 @@ All sources that have contributed to the detailed design and are not considered 
 [1] J. Kolb, "Combined Power and Signal Delivery: A 48-V Clock and Communication Link," unpublished, Siemens Healthineers, Dec. 2025.
 
 [2] “FCC Part 15.” Federal Communications Commission, Washington, DC, Apr. 25, 1989 
+
+[3] *UM0932 User manual*, 3rd ed., Global, 2013
