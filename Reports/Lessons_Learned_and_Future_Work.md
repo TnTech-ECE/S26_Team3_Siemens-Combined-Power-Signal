@@ -22,7 +22,7 @@ The IC's that were selected for the signal conditioning path were not easily han
 
 ### IC Power
 
-[FILL INFO HERE]
+The power distribution network for the whole system could have been designed better with two buck converters to step down the larger voltage drops. This would have prevented the LDOs from heating up as they would not have had to dissipate as much power as they did. Additionally, better thermal management would have been good for hand assembly as it was difficult to solder with direct connections between planes and the board. Additionally, further layout considerations would have been taken into account to further reduce noise by adding more decoupling capacitors and putting the buck converter further away from the load connection to avoid putting noise onto that rail. Additionally, it would be beneficial to not include obsolete parts in the design. This was an issue when sourcing the LDOs.
 
 ### Bias Tee
 
@@ -46,11 +46,11 @@ The STM32 utilized in the project requires a specific set of pins to be used for
 
 ### IC Power
 
-[FILL INFO HERE]
+In the future, it would be recommended to redo the power distribution network to step down the voltages in a way that did not cause issues with thermal management. There was also observed to be a decent amount of noise coming from the buck converter, so while the recommended layout was followed from the datasheet, it would be better to consider the layout and avoid putting it next to sensitive circuitry. Also, the MAX679x family LDO was selected because of its wide input range, but it would be recommended next time to use LDOs that had a smaller range closer to the lower voltage values as this was all that ended up being needed. 
 
 ### Bias Tee
 
- We found voltage spikes on the communications I/Os when turning the system on and that we believe was due to the bias tee inductors. A way to dissipate that voltage, such as fly back diodes across the inductors, could help prevent this. Also with more time, more efficient inductors and capacitors could be sourced. The parts chosen were rated for at least double what was required which lead to more loss than what was necessary, and parts that were inconveniently sized. 
+ We found voltage spikes on the communications I/Os when turning the system on and that we believe was due to the bias tee inductors. A way to dissipate that voltage, such as fly back diodes across the inductors, could help prevent this. Also with more time, more efficient inductors and capacitors could be sourced. The parts chosen were rated for at least double what was required which lead to more loss than what was necessary, and parts that were inconveniently sized.
 
 ### Communications
 
