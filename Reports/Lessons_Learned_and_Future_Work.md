@@ -30,7 +30,7 @@ The simple function of the physical Bias Tee system worked however the power out
 
 ### Communications
 
-[FILL INFO HERE]
+Much of communications is done in networking layers. When presented with a networking problem, it should firstly be focused on using a software lens. In addition to this, simplicity does not always mean ease of use. Often, integration with other microcontrollers would allow for more advanced embedded system properties such as memory mapped input/output.  
 
 ## Future Work
 
@@ -54,4 +54,4 @@ In the future, it would be recommended to redo the power distribution network to
 
 ### Communications
 
-[FILL INFO HERE]
+In the future, I would like to look into transceivers that are not power line modems. Given the filtering due to the Bias Tee, this should integrate into the system a lot better with higher bitrates. This would involve more advanced RF engineering to manage high frequency signals, but could provide possible Gigabit speeds.
